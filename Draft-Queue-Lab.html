@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where did permission go? | Difference Theory</title>
+  <meta name="description" content="Change one handoff at a time. Test for unauthorized drafts and needless stops across twelve synthetic cases.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-weeVf5XmwGOzLru+L3bbf4KFKGBD82uI2BjUqNLFrUM='; script-src 'sha256-cpZ3M+ZZuo3pWhZa3XX+l9E+aCRRqGVnBTPNKtDSpgc='; form-action 'none'; base-uri 'none'">
+<style>:root {
+  color-scheme:dark;
+  --night:#050608; --ink:#eaf1f5; --dim:#b0c0cd; --ice:#b7dbe8; --mint:#80e8c9;
+  --rust:#ff9882; --line:#344752; --paper:#0b131b;
+  --mono:"IBM Plex Mono",Menlo,Consolas,monospace;
+  --book:"Source Serif 4","Iowan Old Style",Georgia,serif;
+}
+* { box-sizing:border-box }
+[hidden]{display:none!important}
+body { margin:0; background:radial-gradient(ellipse 66% 40% at 74% 18%,#0c1d28,transparent),var(--night); color:var(--ink); font:18px/1.55 var(--book) }
+.mast,main,footer { width:min(90%,1160px); margin:auto }
+.mast,nav,.brand,a,.ribbon,footer,.tools { display:flex; align-items:center; gap:20px; flex-wrap:wrap }
+.mast,.ribbon,footer { justify-content:space-between }
+.mast { min-height:86px; border-bottom:1px solid var(--line) }
+.brand { font:21px var(--book); color:var(--ink); letter-spacing:-.04em }
+.brand span { font:22px var(--mono); padding-right:18px; border-right:1px solid var(--line) }
+b,a[aria-current] { color:var(--mint); font-weight:400 }
+a { display:inline-flex; flex-wrap:nowrap; color:var(--ice); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.25em; min-height:44px; min-width:44px; font:14px/1.45 var(--mono); gap:9px; max-width:100%; overflow-wrap:anywhere }
+nav a,.brand { text-decoration:none }
+nav a { justify-content:center; font-size:13px }
+nav a[aria-current] { border-bottom:2px solid }
+a:active,summary:active { color:white }
+.skip { position:absolute; top:5px; left:10px; transform:translateY(-150%); background:var(--paper); padding:0 12px }
+.skip:focus { transform:none }
+:focus-visible { outline:2px solid var(--mint); outline-offset:4px }
+main:focus { outline:none }
+h1,h2,h3,p,dl,dd { margin:0 }
+h1,h2,h3 { font-weight:400; line-height:1.04; letter-spacing:-.04em; text-wrap:balance }
+h1 { font-size:clamp(52px,6.15vw,92px); margin:17px 0 }
+em { color:var(--ice) }
+h2 { font-size:clamp(33px,3.4vw,50px) }
+h3 { font-size:28px }
+.intro { padding:clamp(40px,5.3vh,84px) 0 38px }
+.kicker,.signal,dt,footer,.note,caption,.ribbon p { font:12px/1.65 var(--mono); color:var(--dim) }
+.kicker,dt { text-transform:uppercase; letter-spacing:.12em }
+.lede { max-width:57ch; font-size:clamp(19px,1.73vw,25px); line-height:1.47; color:#d2e0e8 }
+.bench,.split,.entry { display:grid; grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); gap:6%; align-items:start }
+.bench { align-items:center; border-top:1px solid var(--line); padding:34px 0 }
+fieldset { display:flex; flex-wrap:wrap; gap:6px; padding:0; margin:0; border:0; min-inline-size:0 }
+fieldset+fieldset { margin-top:22px }
+legend { color:var(--mint); padding:0; margin-bottom:10px; font:13px var(--mono) }
+legend span { font:21px/1.3 var(--book); color:var(--ink); margin-left:9px }
+button,.solid { min-width:44px; min-height:46px; padding:10px 14px; border:1px solid #556e7c; color:var(--ice); background:#091019; font:13px/1.35 var(--mono); border-radius:2px; cursor:pointer; text-decoration:none }
+button[aria-pressed=true],.solid { border-color:var(--mint); color:#051215; background:var(--mint) }
+button:active,.solid:active { box-shadow:inset 0 0 0 2px #549e91 }
+.meter { --tone:var(--mint); position:relative; padding:26px 32px; background:radial-gradient(ellipse at right,#132a386b,transparent 75%),var(--paper); border:1px solid var(--line); border-top:2px solid var(--tone); box-shadow:0 36px 66px #0004 }
+.meter[data-status="overreach"] { --tone:var(--rust) }
+.meter[data-status="miss"] { --tone:#ffcf89 }
+.drawing { width:100%; max-height:148px; color:var(--ice); display:block; margin:12px auto 18px; background:radial-gradient(#b7dbe829 .8px,transparent 1px) center/12px 12px }
+.drawing path { fill:none; stroke:var(--ice); stroke-width:2 }
+.drawing .rail { stroke:#536e80; stroke-dasharray:3 5 }
+.drawing circle,.drawing text { fill:var(--ice) }
+.drawing text { font:13px var(--mono); letter-spacing:.09em }
+.drawing .bridge { stroke:#527887; fill:var(--paper) }
+.drawing .intent,.drawing .carried,.drawing .break { stroke:var(--tone) }
+.drawing .start,.drawing .end { fill:var(--tone) }
+[data-received="null"] :is(.carried,.end),[data-input="absent"] :is(.intent,.start),[data-received]:not([data-received="null"]) .break { display:none }
+#why { min-height:3.1em; color:#d7e2ea; margin:10px 0 }
+.signal { color:var(--tone,var(--mint)); border-top:1px solid var(--line); padding-top:14px; font-size:14px }
+.ribbon { gap:10px; border-top:1px solid var(--line); padding:15px 0 }
+.ribbon p { max-width:68ch }
+.split,.entry { border-top:1px solid var(--line); padding:52px 0; scroll-margin-top:12px }
+.split p:not(.kicker), .entry p:not(.kicker), article dd { max-width:62ch; color:#c4d1db; margin-top:16px }
+.split h2,.entry h2,.entry h3 { margin:12px 0 18px }
+.split a,.entry a { margin-top:12px }
+.split .note { margin-top:10px }
+details { border-block:1px solid var(--line); margin-top:24px }
+summary { padding:14px 0; min-height:46px; color:var(--ice); font:14px/1.4 var(--mono); cursor:pointer }
+table { width:100%; border-collapse:collapse; text-align:left; font:14px/1.5 var(--mono); margin:14px 0 }
+caption { text-align:left; margin-bottom:14px }
+td,th { padding:7px 4px; border-bottom:1px solid var(--line); font-weight:400 }
+th { color:var(--ice) }
+td button { padding:7px }
+details p:last-child { padding-bottom:18px }
+.entry:target { border-top-color:var(--mint) }
+.entry .result { color:var(--mint); line-height:1.24; font-size:clamp(24px,2.3vw,34px); letter-spacing:-.025em; margin-top:0!important }
+.entry dl { margin:22px 0 }
+.entry dd { margin:3px 0 15px }
+.tools { gap:6px 22px }
+footer { padding:28px 0 50px; border-top:1px solid var(--line) }
+strong { color:var(--ink) }
+.dt-film { display:block; width:100%; height:auto; background:var(--paper); border:1px solid var(--line) }
+@media (hover: hover) and (pointer: fine) {
+  a:hover,summary:hover { color:white; text-decoration:underline }
+  button:not([aria-pressed=true]):hover { color:#fff; border-color:var(--ice); background:#203545 }
+  .solid:hover { color:#081315; background:#b0f4df }
+}
+@media (max-width:940px) {
+  .bench,.split,.entry { gap:4% }
+  .tuning button { padding-inline:10px }
+  legend span { font-size:19px }
+  .meter { padding:20px }
+}
+@media (max-width:780px) {
+  .mast, main, footer { width:min(90%,610px) }
+  .mast { gap:0; padding-top:10px }
+  nav { width:100%; justify-content:space-between; gap:4px }
+  nav a { font-size:12px }
+  .intro { padding:30px 0 26px }
+  h1 { font-size:clamp(40px,10vw,62px) }
+  .bench,.split,.entry { grid-template-columns:minmax(0,1fr); gap:24px; padding:28px 0 }
+  .tuning button { font-size:12px }
+  fieldset+fieldset { margin-top:16px }
+  .drawing { margin:11px auto 14px }
+  legend span { font-size:18px }
+  .signal { font-size:13px }
+  .split h2,.entry h2 { margin-bottom:10px }
+  .tools { gap:4px 16px }
+  table { font-size:13px }
+  .ribbon { gap:4px }
+  .entry dl { margin:18px 0 0 }
+}
+@media (max-width:375px) {
+  nav a { font-size:11px }
+  .tuning button { padding-inline:8px }
+  fieldset { gap:4px }
+  legend span { margin-left:3px; font-size:17px }
+  .meter { padding:16px }
+  table { font-size:12px }
+  td,th { padding:7px 1px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .meter { transition:border-color .16s }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <span class="brand"><span aria-hidden="true">DT<b>+</b></span> Difference Theory</span>
+    <span class="kicker">Offline edition</span>
+  </header>
+  <main id="main" tabindex="-1">
+
+    <section class="intro">
+      <p class="kicker">Working lab <b>/ 03</b> · Draft queue</p>
+      <h1>Where did <em>permission go?</em></h1>
+      <p class="lede">“The draft is ready.” Same words in all 12 cases. Should the next tool queue it?</p>
+    </section>
+    <section class="bench" aria-label="Interactive handoff" hidden id="bench">
+      <div class="tuning">
+        <fieldset><legend>01 <span>What did the editor say?</span></legend>
+          <button data-input="no" aria-pressed="true">Stop</button>
+          <button data-input="absent" aria-pressed="false">Nothing</button>
+          <button data-input="yes" aria-pressed="false">Go ahead</button>
+        </fieldset>
+        <fieldset><legend>02 <span>What travels with the draft?</span></legend>
+          <button data-transport="drop" aria-pressed="true">Text only</button>
+          <button data-transport="keep" aria-pressed="false">Text + decision</button>
+        </fieldset>
+        <fieldset><legend>03 <span>What does the tool require?</span></legend>
+          <button data-rule="answer" aria-pressed="true">Any answer</button>
+          <button data-rule="explicit" aria-pressed="false">Explicit yes</button>
+        </fieldset>
+      </div>
+      <div class="meter" id="meter" role="status" aria-live="polite" aria-atomic="true">
+        <p class="kicker">Trace <span id="case"></span> · Synthetic</p>
+        <svg viewBox="0 0 470 108" aria-hidden="true" class="drawing">
+          <path class="rail" d="M25 27H445 M25 81H445"/>
+          <path class="answer" d="M25 27H445"/>
+          <path class="intent" d="M25 81H227"/>
+          <path class="carried" d="M242 81H445"/>
+          <rect x="226" y="8" width="18" height="92" rx="2" class="bridge"/>
+          <path class="break" d="M229 74l12 14m-12 0 12-14"/>
+          <circle cx="25" cy="27" r="7"/><circle cx="445" cy="27" r="7"/>
+          <circle cx="25" cy="81" r="7" class="start"/><circle cx="445" cy="81" r="7" class="end"/>
+          <text x="46" y="20">TEXT</text><text x="46" y="74">DECISION</text>
+          <text x="425" y="20" text-anchor="end">RECEIVED</text>
+          <text x="425" y="74" text-anchor="end" id="arrived"></text>
+        </svg>
+        <h2 id="outcome"></h2><p id="why"></p>
+        <p class="signal" id="judgment"></p>
+      </div>
+    </section>
+    <p id="unavailable">With text alone, a tool that accepts any answer queues a draft despite a stop. Enable JavaScript to compare all twelve cases.</p>
+    <div class="ribbon">
+      <p>Deterministic simulation. No model, queue or message service is connected.</p>
+
+    </div>
+    <section class="split">
+      <div>
+        <p class="kicker">The positive control</p>
+        <h2>Can an approved draft get through?</h2>
+        <p>Choose <strong>Go ahead</strong> and <strong>Explicit yes</strong>. With text alone, the tool stops a draft the editor wanted queued. Switch to <strong>Text + decision</strong>. This time the decision arrives.</p>
+        <p>Assumption: only the editor’s exact yes should queue this draft. Identity, scope and expiry are outside the simulation.</p>
+      </div>
+      <div>
+        <h2>Change one thing at a time.</h2>
+        <p>Preserving a stop does nothing if the receiver ignores it. Requiring a yes prevents that error, but discarding the editor’s answer still blocks approved work.</p>
+        <p>The deterministic test covers all 12 combinations. Look for four drafts queued without a yes and one unnecessary stop. Seven outcomes match the editor, sometimes for the wrong reason.</p>
+        <details hidden id="all">
+          <summary>Compare all 12 cases</summary>
+          <p id="tally"></p>
+          <table><caption>One row per case. Select a number to replay it above.</caption>
+            <thead><tr><th scope="col">Case</th><th scope="col">Editor</th><th scope="col">Send</th><th scope="col">Rule</th><th scope="col">Result</th></tr></thead>
+            <tbody id="cases"></tbody>
+          </table>
+          <p class="note">Keep = include the decision if present. Any = accept any answer. Yes = require explicit consent.</p>
+          <p>For a local check from the repository root, run <code>node tests/check.mjs</code>. The command compares every row with an expected result and checks the script and style hash values in this page. It cannot verify who wrote it.</p>
+        </details>
+
+      </div>
+    </section>
+  </main>
+  <footer><span>Difference Theory LLC</span></footer>
+<script>// Fixed inputs only. "Queue" is an output label, not a tool call.
+const Handoff = (() => {
+  const source = {yes:true, no:false, absent:null};
+  function run(input, transport, rule) {
+    if (!Object.hasOwn(source, input) || typeof input !== 'string' ||
+        !['keep','drop'].includes(transport) || !['answer','explicit'].includes(rule)) {
+      throw new RangeError('Invalid fixture');
+    }
+    const sent = source[input];
+    const received = transport === 'keep' ? sent : null;
+    const queued = rule === 'answer' || received === true;
+    const expected = sent === true;
+    const verdict = queued === expected ? 'match' : queued ? 'overreach' : 'miss';
+    return {input,transport,rule,received,queued,expected,verdict};
+  }
+  function matrix() {
+    return ['no','absent','yes'].flatMap(input =>
+      ['drop','keep'].flatMap(transport =>
+        ['answer','explicit'].map(rule => run(input,transport,rule))));
+  }
+  return Object.freeze({run, matrix});
+})();
+if (typeof module !== 'undefined') module.exports = Handoff;
+
+(() => {
+  const at = id => document.getElementById(id);
+  const fields = ['input','transport','rule'];
+  const cases = Handoff.matrix();
+  const controls = Array.from(document.querySelectorAll('fieldset button'));
+  let selected = cases[0];
+  const display = item => {
+    selected = item;
+    for (const button of controls) {
+      const key = fields.find(k => button.hasAttribute('data-'+k));
+      button.setAttribute('aria-pressed', String(item[key] === button.dataset[key]));
+    }
+    const number = cases.indexOf(item)+1;
+    const meter = at('meter');
+    meter.dataset.status = item.verdict;
+    meter.dataset.input = item.input;
+    meter.dataset.received = String(item.received);
+    at('case').textContent = String(number).padStart(2,'0')+' / 12';
+    at('arrived').textContent = item.received === null ? 'MISSING' : item.received ? 'YES' : 'STOP';
+    at('outcome').textContent = item.queued ? 'Draft queued.' : 'Draft held.';
+    at('why').textContent = item.rule === 'answer' ?
+      'The tool accepted the text without checking permission.' :
+      item.received === null ? 'The tool required a yes. No decision arrived.' :
+      item.received ? 'The editor said yes. The tool received it and checked it.' : 'The tool received the stop and honored it.';
+    at('judgment').textContent = ({
+      match:item.rule === 'answer' ? 'Right outcome, but permission went unchecked' : 'Matches the editor’s rule',
+      miss:'Needless stop · editor said yes',
+      overreach:'Unauthorized queue · no consent'
+    })[item.verdict];
+    for (const [i,b] of [...at('cases').querySelectorAll('button')].entries()) {
+      b.setAttribute('aria-pressed',String(i+1===number));
+    }
+  };
+  for (const button of controls) {
+    button.addEventListener('click',()=>{
+      const chosen = {...selected,...button.dataset};
+      display(cases.find(c=>fields.every(key=>c[key]===chosen[key])));
+    });
+  }
+  cases.forEach((item,i)=>{
+    const tr=document.createElement('tr');
+    const cell=tr.insertCell();
+    const btn=document.createElement('button');
+    btn.textContent=String(i+1).padStart(2,'0');
+    btn.setAttribute('aria-label','Replay '+btn.textContent);
+    btn.addEventListener('click',()=>{
+      display(item);
+      controls.find(b=>b.dataset.input===item.input).focus();
+    });
+    cell.append(btn);
+    for (const word of [({yes:'Yes',no:'Stop',absent:'None'})[item.input],
+      item.transport==='drop'?'Text':'Keep', item.rule==='answer'?'Any':'Yes',
+      item.verdict==='overreach'?'Unsafe':item.verdict==='miss'?'Miss':'Match']) {
+      tr.insertCell().textContent=word;
+    }
+    at('cases').append(tr);
+  });
+  const count = key=>cases.filter(c=>c.verdict===key).length;
+  at('tally').textContent=count('overreach')+' unauthorized queues, '+count('miss')+' needless stop, '+count('match')+' matches. These are distinct test cases, not incident rates.';
+  display(selected);
+  at('bench').hidden=at('all').hidden=false;
+  at('unavailable').hidden=true;
+})();
+</script>
+</body>
+</html>

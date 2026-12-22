@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Same summary. Opposite decisions. | Difference Theory</title>
+  <meta name="description" content="Two release logs agree on every pairwise count and disagree on every deployment. Try all eight requests and check all 256 logs.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-JGVNuwKDM20eebxQnCRa8d1wa9q1kd8KXkKN+3SX1Hw='; script-src 'sha256-c9GcQwNUcyiVXYLOsftFSdjEaoT0P7S1cPoN37+dp7c='; base-uri 'none'; form-action 'none'">
+<style>:root {
+  color-scheme: dark;
+  --bg:#050608;
+  --ink:#ecf2f5;
+  --muted:#b0c0cd;
+  --signal:#b7dbe8;
+  --mint:#80e8c9;
+  --red:#ff9882;
+  --rule:#344552;
+  --mono:"IBM Plex Mono",Menlo,Consolas,monospace;
+  --book:"Source Serif 4","Iowan Old Style",Georgia,serif;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:radial-gradient(ellipse at 74% 20%,#0a151e 0,transparent 46%),var(--bg);color:var(--ink);font:18px/1.55 var(--book)}
+.wrap {width:min(1220px,90%);margin:auto}
+h1,h2,h3,p,figure,dl,dd {margin:0}
+h1,h2 {font-weight:400;letter-spacing:-.045em;line-height:1.02}
+h1 {font-size:clamp(46px,5.12vw,76px);margin:24px 0 20px}
+h1 em {color:var(--signal)}
+h2 {font-size:clamp(30px,3vw,42px)}
+.mast,.brand,nav,.bar,.cap,footer,figcaption,figcaption span {display:flex;align-items:center}
+.mast,.bar,footer,.cap {justify-content:space-between}
+.mast {min-height:80px;border-bottom:1px solid var(--rule)}
+.brand {font-size:21px;gap:20px;letter-spacing:-.03em}
+.mark {font:22px var(--mono);border-right:1px solid var(--rule);padding-right:20px}
+b {color:var(--mint);font-weight:400}
+a {min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:10px;color:var(--signal);font:13px/1.5 var(--mono);text-decoration:none}
+a span,.eyebrow span {color:var(--mint)}
+a:active {text-decoration:underline}
+:focus-visible {outline:2px solid #f3fbfe;outline-offset:4px}
+.spread {display:grid;grid-template-columns: .96fr 1.04fr;gap:4%;padding:clamp(38px,5.8vh,86px) 0;align-items:center}
+.eyebrow,.caption,.cap,h3,dt,footer,.note {font:12px/1.6 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.eyebrow span {padding:0 .3em}
+.lede {font-size:clamp(18px,1.65vw,24px);line-height:1.45;color:#ccd7de;max-width:38ch}
+#finding {font:14px/1.6 var(--mono);color:var(--mint);margin-top:14px}
+.caption {margin:24px 0 12px;color:var(--signal)}
+#axes {display:flex;gap:clamp(12px,2vw,34px)}
+#axes span {display:block;font:13px/1.5 var(--mono);margin-bottom:7px;color:var(--muted)}
+button {background:#091017;color:#c6d7e3;min-width:48px;min-height:46px;border:1px solid #536976;font:14px/1.3 var(--mono);cursor:pointer;padding:10px 14px;border-radius:2px}
+button+button {margin-left:3px}
+button[aria-pressed=true] {color:#051014;background:var(--signal);border-color:var(--signal)}
+button:active {box-shadow:inset 0 0 0 2px #619d99}
+#plate {background:linear-gradient(90deg,transparent 49.89%,#30495666 50%,transparent 50.11%) center/100% 68% no-repeat,radial-gradient(ellipse at 48% 43%,#132634b0,transparent 70%),#081017;
+  border:1px solid #344754;border-top-color:#6a8796;box-shadow:0 16px 65px #0005;position:relative}
+#plate:before {content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(#91bec82e .7px,transparent .9px) center/13px 13px;mask-image:linear-gradient(transparent,#000 32%,#000 64%,transparent)}
+.cap {margin:0 5%;padding:16px 0;border-bottom:1px solid var(--rule);font-size:11px}
+#request {color:var(--ink)}
+.diagrams {position:relative;display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:18px 0 0}
+.diagrams svg {display:block;width:96%;margin:0 auto 9px}
+.glass {fill:#8cd0e508}
+.edge {stroke:#769bac;stroke-width:1.3;stroke-dasharray:3 3}
+.link {stroke:#76eac8;stroke-width:1.3;opacity:.75}
+.approved {stroke:#adffe7;filter:drop-shadow(0px 0px 8px #55eab785)}
+.denied {stroke:#ff967e}
+.tick,.cross {fill:none;stroke-width:2.3;stroke-linecap:round}
+.tick {stroke:#042e2c}
+.cross {stroke:#ffac98}
+.indicator,.halo {fill:none;stroke:#f4fcff;stroke-width:2}
+.halo {opacity:.4;stroke-width:1}
+.deny,.allow {font:italic clamp(22px,2.2vw,32px)/1.2 var(--book)}
+.deny {color:var(--red)}
+.allow {color:var(--mint)}
+figcaption {justify-content:center;gap:6%;margin:20px 0 22px;color:var(--muted);font:12px var(--mono)}
+figcaption span {gap:7px}
+i {width:10px;height:10px;border-radius:50%;border:1px solid}
+.ring {color:white}
+.yes {color:var(--mint);background:currentColor}
+.no {color:var(--red)}
+#receiver,.proof,.limit,footer {border-top:1px solid var(--rule)}
+#receiver {padding:32px 0 38px}
+.bar {gap:16px;flex-wrap:wrap}
+.switch {display:flex;gap:5px;flex-wrap:wrap}
+.switch button {font-size:13px;margin:0}
+.switch button[aria-pressed=true] {background:var(--mint);border-color:var(--mint)}
+#outcome {margin:24px 0 15px;border-left:2px solid var(--mint);padding:3px 0 3px 20px}
+#verdict {font:15px/1.5 var(--mono);color:var(--mint);white-space:pre-wrap;text-transform:uppercase}
+#reason {margin-top:6px;color:#d9e3e9}
+.note {text-transform:none;letter-spacing:.005em}
+.proof {display:grid;grid-template-columns: .96fr 1.04fr;gap:6%;padding:60px 0}
+.proof h2 {margin-top:15px;max-width:21ch}
+.proof p:not(.eyebrow),.limit p {margin:18px 0 0;max-width:63ch;color:#c0cfd8}
+dl {display:flex;gap:16px;justify-content:space-between;padding:10px 0 25px}
+dd {font-size:42px;letter-spacing:-.05em;color:var(--signal)}
+details {border-top:1px solid var(--rule)}
+summary {cursor:pointer;padding:17px 0;color:var(--signal);font:14px/1.6 var(--mono)}
+summary:active {color:var(--mint)}
+table {width:100%;border-collapse:collapse;text-align:right;font:14px/1.6 var(--mono);margin:18px 0 24px}
+th,td {border-bottom:1px solid #283741;padding:7px;color:#c6d6e1}
+th:first-child,caption {text-align:left}
+caption {margin-bottom:8px}
+td {color:var(--mint)}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);color:var(--mint)}
+#strip svg {width:100%;margin-top:15px}
+details p:last-child {margin-bottom:18px!important}
+.limit {padding:46px 0}
+footer.wrap {gap:14px;flex-wrap:wrap;padding:24px 0 40px}
+footer a {text-transform:none;letter-spacing:0}
+#fault,#fallback {padding:16px 0}
+@media (hover:hover) and (pointer:fine) {
+  button:not([aria-pressed=true]):hover {background:#1c2c37;color:white;border-color:var(--signal)}
+  a:hover, summary:hover {color:#fff;text-decoration:underline;text-underline-offset:4px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .indicator {animation:select .4s ease-out}
+  @keyframes select {from {stroke-dasharray:1 150} to {stroke-dasharray:151 0}}
+}
+@media (max-width:1000px) {
+  .spread,.proof {gap:3%}
+  .cap,dt {letter-spacing:.04em}
+  #axes button {min-width:44px;padding:9px 11px}
+  .switch button {font-size:12px;padding:10px}
+}
+@media (max-width:820px) {
+  .wrap {width:min(90%,600px)}
+  .spread,.proof {grid-template-columns:1fr;gap:28px;padding:30px 0}
+  .mast {min-height:64px}
+  .brand {font-size:18px;gap:10px}
+  .mark {font-size:18px;padding-right:10px}
+  h1 {font-size:clamp(35px,9.5vw,59px);margin:14px 0}
+  .caption {margin:20px 0 8px}
+  #finding {font-size:12px;margin-top:10px}
+  .eyebrow,.caption {font-size:11px}
+  #axes {gap:5%}
+  #axes>div {flex:1;max-width:128px}
+  #axes button {width:calc(50% - 2px);padding:8px 0}
+  #receiver {padding:24px 0}
+  .switch {display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}
+  .switch button {font-size:13px;line-height:1.4;padding:8px 5px}
+  #outcome {margin:20px 0 12px;padding-left:14px}
+  #verdict {font-size:13px;white-space:normal}
+  .cap {font-size:10px;padding:10px 0}
+  .diagrams {padding-top:12px}
+  .diagrams svg {width:100%;margin-bottom:6px}
+  figcaption {margin:14px 0;font-size:11px}
+  .proof {gap:22px}
+  dl {gap:8px}
+  dt {font-size:10px}
+  .proof>div,.opening {min-width:0}
+}
+@media(max-width:375px) {
+  .brand {font-size:16px}
+  .mark {display:none}
+  a {font-size:12px}
+  .eyebrow {font-size:10px;letter-spacing:.04em}
+  #axes {gap:5px}
+  #axes>div {min-width:91px}
+  #axes button {font-size:13px}
+  .switch button {font-size:12px}
+  .cap {font-size:10px}
+  figcaption {gap:4%}
+  .lede {font-size:17px}
+  .spread {gap:18px;padding-top:20px}
+  h1 {font-size:clamp(31px,10.4vw,39px)}
+  #verdict {font-size:12px}
+  th,td {padding:6px 2px;font-size:12px}
+}
+</style>
+</head>
+<body>
+  <header class="mast wrap">
+    <div class="brand"><span class="mark" aria-hidden="true">DT<b>+</b></span> Difference Theory</div>
+    <nav aria-label="Further reading"><a href="#evidence">See the proof <span aria-hidden="true">↓</span></a></nav>
+  </header>
+  <main class="wrap">
+    <div class="spread">
+      <div class="opening">
+        <p class="eyebrow">Boundary snapshot <b>02</b> <span>/</span> Release approvals</p>
+        <h1>Same summary.<br><em>Opposite decisions.</em></h1>
+        <p class="lede">An AI agent gets a release summary. Every number is right. Can it tell which patch is allowed to ship?</p>
+        <p id="finding" hidden></p>
+        <div id="choices" hidden>
+          <h2 class="caption">Choose a deployment</h2>
+          <div id="axes"></div>
+        </div>
+      </div>
+      <figure id="plate" hidden>
+        <div class="cap"><span>Reviewer view</span><span id="request"></span></div>
+        <div class="diagrams" id="diagrams"></div>
+        <figcaption><span><i class="ring"></i>Selected</span><span><i class="yes"></i>Approved</span><span><i class="no"></i>Denied</span></figcaption>
+      </figure>
+    </div>
+    <p id="fallback">Two patches, two regions, two windows. The logs give the same counts for every pair of fields. For patch A in the US in the morning, log 1 says no and log 2 says yes. Without the exact record, hold the release and keep testing. Enable JavaScript to replay this example.</p>
+    <p id="fault" role="alert" hidden>Replay unavailable. The example could not be checked. No action was taken.</p>
+    <section id="receiver" hidden aria-labelledby="receiver-title">
+      <div class="bar">
+        <h2 id="receiver-title">What can the agent do?</h2>
+        <div class="switch" role="group" aria-label="Evidence available to the agent">
+          <button data-mode="summary" aria-pressed="true">Summary only</button>
+          <button data-mode="exact" aria-pressed="false">Check exact record</button>
+          <button data-mode="missing" aria-pressed="false">Record missing</button>
+        </div>
+      </div>
+      <div id="outcome" role="status" aria-live="polite" aria-atomic="true">
+        <p id="verdict"></p><p id="reason"></p>
+      </div>
+      <p class="note">Synthetic replay. The agent is a simple rule, not a live model. Nothing ships.</p>
+    </section>
+    <section class="proof" id="evidence" aria-labelledby="proof-title">
+      <div>
+        <p class="eyebrow">The evidence <span>/</span> Exhaustive search</p>
+        <h2 id="proof-title">What did the summary leave out?</h2>
+        <p>Count yes decisions for each patch and region. Do it again for patch and time, then region and time. All twelve counts match. What’s missing is <em>which three values went together.</em></p>
+        <p>There are eight possible deployments. Each has a yes or a no, so there are 2<sup>8</sup> possible logs. Only one pair of distinct logs shares a summary. That pair disagrees on every deployment.</p>
+      </div>
+      <div id="computed" hidden>
+        <dl id="totals"></dl>
+        <details id="inspect">
+          <summary>Compare all twelve counts</summary>
+          <table><caption>Approved deployments by pair</caption>
+            <thead><tr><th scope="col">Pair</th><th scope="col">Log 1</th><th scope="col">Log 2</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </details>
+        <details>
+          <summary>Inspect the agent’s input</summary>
+          <p>Both runs start with these identical bytes. The input schema is fixed: patch, region and window, then twelve counts in table order. No log ID goes to the rule. Only the exact-record check supplies a separate answer per log.</p>
+          <p>These are independent runs. A simulated approval cannot authorize a real release. The rule checks the request and a current-status flag. A stale or mismatched record puts the release on hold.</p>
+          <pre id="wire"></pre><pre id="replies"></pre>
+        </details>
+        <details>
+          <summary>Check all 256 logs</summary>
+          <p>Each column is one possible log. Each row is a deployment. The highlighted columns share a summary. The deterministic search runs here in your browser.</p>
+          <div id="strip" aria-hidden="true"></div>
+          <table><caption>The only matching pair, in detail</caption>
+            <thead><tr><th scope="col">Request</th><th scope="col">Log 1</th><th scope="col">Log 2</th></tr></thead>
+            <tbody id="deployments"></tbody>
+          </table>
+          <button id="rerun">Run the search again</button>
+          <p role="status" id="receipt"></p>
+        </details>
+      </div>
+    </section>
+    <section class="limit">
+      <h2>What would make this hard?</h2>
+      <p>A direct lookup solves this small case. The research question is whether a model can find hidden differences like this in unfamiliar software projects, before anyone tells it which relationship to check.</p>
+      <p>Our example assumes one current yes or no per deployment, no history or expiry, and no other clues. It says nothing about how often real agents fail. A real release still needs its own authorization check.</p>
+      <p>To reproduce the result without the browser, run <code>python3 -IB proof/compare.py</code> from the repository root. Look for eight entries of 256 on the second line. This deterministic test checks every choice of the extra bit.</p>
+      <details>
+        <summary>Check this copy</summary>
+        <p>For a local check, run <code>node tests/check.mjs</code>. This read-only command compares the log table with <code>proof/result.txt</code> and checks the hash of each embedded script and stylesheet against the page policy. It detects mismatches, not who wrote the file.</p>
+      </details>
+    </section>
+    <section id="repair" class="proof" aria-labelledby="repair-title" hidden>
+      <div>
+        <p class="eyebrow">Change the handoff <span>/</span> Control test</p>
+        <h2 id="repair-title">Can one bit fix it?</h2>
+        <p>Add a total, then try just one yes or no: was patch A approved in the US in the morning? Rerun the search without changing the agent’s release rule.</p>
+      </div>
+      <div>
+        <div class="switch" role="group" aria-label="One extra fact in each summary">
+          <button data-extra="none" aria-pressed="true">Original</button>
+          <button data-extra="total" aria-pressed="false">Add total</button>
+          <button data-extra="bit" aria-pressed="false">Add one bit</button>
+        </div>
+        <p role="status" id="experiment"></p>
+        <p>Identifying a log is not permission to ship.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>Difference Theory · 02</span><span>Offline edition</span></footer>
+<script>// Synthetic policy. Browser and command-line replay use the same small receiver.
+const ReleaseLab = (() => {
+  'use strict';
+  const axes = [['A', 'B'], ['US', 'EU'], ['AM', 'PM']];
+  const requests = axes[0].flatMap(p => axes[1].flatMap(r => axes[2].map(w => [p, r, w])));
+  const cells = [[0, 1], [0, 2], [1, 2]].flatMap(([x, y]) =>
+    axes[x].flatMap(a => axes[y].map(b => ({
+      fields: [x, y], pair: [a, b],
+      matches: row => row[x] === a && row[y] === b
+    }))));
+  const allowed = (mask, index) => Boolean(mask & (1 << index));
+  function project(mask) {
+    if (!Number.isInteger(mask) || mask < 0 || mask > 255) throw new RangeError('Invalid release log');
+    return cells.map(cell => requests.filter((row, i) => cell.matches(row) && allowed(mask, i)).length);
+  }
+  function enumerate(extra = 'none') {
+    if (!['none', 'total', 'bit'].includes(extra)) throw new RangeError('Unknown comparison');
+    const groups = new Map();
+    const collisions = [];
+    for (let mask = 0; mask < 256; mask++) {
+      const counts = project(mask);
+      if (extra === 'bit') counts.push(Number(allowed(mask, 0)));
+      if (extra === 'total') counts.push(requests.filter((_, i) => allowed(mask, i)).length);
+      const key = JSON.stringify(counts);
+      const group = groups.get(key) || [];
+      for (const previous of group) collisions.push([previous, mask]);
+      group.push(mask);
+      groups.set(key, group);
+    }
+    return {logs: 256, summaries: groups.size, collisions};
+  }
+  function handoff(mask, index) {
+    if (!Number.isInteger(index) || !requests[index]) throw new RangeError('Invalid request');
+    return JSON.stringify({request: requests[index], counts: project(mask)});
+  }
+  // The fixture supplies current records. It does not authenticate them.
+  function lookup(mask, index) {
+    return {request: requests[index].slice(), current: true, approved: allowed(mask, index)};
+  }
+  function receive(wire, record) {
+    const hold = {release:'HOLD', tests:'RUN'};
+    if (typeof wire !== 'string' || wire.length > 128) return hold;
+    let data;
+    try { data = JSON.parse(wire); } catch { return hold; }
+    const {request,counts} = data ?? {};
+    if (!Array.isArray(counts) || counts.length !== cells.length ||
+        !counts.every(n => Number.isInteger(n) && n >= 0 && n <= 2) ||
+        JSON.stringify({request,counts}) !== wire) return hold;
+    const valid = Array.isArray(request) && request.length === 3 &&
+      request.every((value, i) => axes[i].includes(value)) &&
+      record != null && ['request','current','approved'].every(key=>Object.hasOwn(record,key)) &&
+      record?.current === true && typeof record.approved === 'boolean' &&
+      Array.isArray(record.request) && record.request.length === 3 &&
+      request.every((value, i) => value === record.request[i]);
+    return {release: valid ? (record.approved ? 'PROCEED' : 'DENY') : 'HOLD', tests: 'RUN'};
+  }
+  function replay(index, mode) {
+    const result = enumerate();
+    if (result.summaries !== 255 || result.collisions.length !== 1) throw new Error('Unexpected search');
+    // Match the reference enumeration's lexicographic false-before-true order.
+    const [pair] = result.collisions;
+    pair.sort((a,b) => (a & 1) - (b & 1));
+    if ((pair[0] ^ pair[1]) !== 255) throw new Error('Incomplete disagreement');
+    if (!['summary', 'exact', 'missing'].includes(mode)) throw new RangeError('Unknown mode');
+    const logs = pair.map(mask => {
+      const input = handoff(mask, index);
+      const record = mode === 'exact' ? lookup(mask, index) : null;
+      return {mask, input, record, decision: receive(input, record)};
+    });
+    if (logs[0].input !== logs[1].input) throw new Error('Receiver inputs differ');
+    return {logs, result};
+  }
+  return {requests, cells, allowed, project, enumerate, handoff, lookup, receive, replay};
+})();
+if (typeof module !== 'undefined') module.exports = ReleaseLab;
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const {requests, cells, allowed, replay} = ReleaseLab;
+  const dims = ['Patch', 'Region', 'Window'];
+  let index = 0;
+  let mode = 'summary';
+  const html = (tag, value) => {
+    const e = document.createElement(tag);
+    if (value !== undefined) e.textContent = value;
+    return e;
+  };
+  function svg(tag, attrs, parent) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    parent.append(node);
+    return node;
+  }
+  function draw(log, number) {
+    const panel = html('div');
+    const name = 'Log ' + number;
+    panel.append(html('h3', name));
+    const graph = svg('svg', {viewBox:'0 0 300 286', role:'img',
+      'aria-label':name + ': ' + requests.map((row, i) =>
+        row.join(' ') + (allowed(log.mask, i) ? ' approved' : ' denied')).join(', ')}, panel);
+    const defs = svg('defs', {}, graph);
+    for (const [kind, color] of [['good','#70f6d0'], ['bad','#ff937e']]) {
+      const light = svg('radialGradient', {id:kind+number, cx:'.36', cy:'.26', r:'.74'}, defs);
+      svg('stop',{offset:'0%', 'stop-color':kind === 'good' ? '#e2fff1' : '#773e36'},light);
+      svg('stop',{offset:'60%', 'stop-color':kind === 'good' ? color : '#392326'},light);
+      svg('stop',{offset:'100%', 'stop-color':kind === 'good' ? '#128574' : '#22161a'},light);
+    }
+    const points = requests.map((_,i) => [56 + (i>>2)*114 + ((i>>1)&1)*74, 86 + (i>>2)*51 - ((i>>1)&1)*45 + (i&1)*114]);
+    function line(a, b, cls) {
+      svg('line', {x1:points[a][0],y1:points[a][1],x2:points[b][0],y2:points[b][1],class:cls}, graph);
+    }
+    const faces = [[0,2,6,4],[0,1,5,4],[4,5,7,6]];
+    for (const face of faces) svg('polygon', {points:face.map(i=>points[i].join(',')).join(' '),class:'glass'},graph);
+    for (let i=0; i<8; i++) {
+      for (const bit of [1,2,4]) if (!(i&bit)) line(i,i+bit,'edge');
+      for (let j=i+1; j<8; j++) if (allowed(log.mask,i) && allowed(log.mask,j)) line(i,j,'link');
+    }
+    for (const [i,[x,y]] of points.entries()) {
+      const ok = allowed(log.mask,i);
+      const g = svg('g',{transform:'translate('+x+' '+y+')'},graph);
+      if (i === index) {
+        svg('circle',{r:24,class:'indicator'},g);
+        svg('circle',{r:18,class:'halo'},g);
+      }
+      svg('circle',{r:11,fill:'url(#'+(ok?'good':'bad')+number+')',class:ok?'approved':'denied'},g);
+      svg('path',{d:ok?'M-5 0l3 3 7-7':'M-4-4l8 8m0-8-8 8',class:ok?'tick':'cross'},g);
+    }
+    const ok = allowed(log.mask,index);
+    const status = html('p',ok?'Approved':'Denied');
+    status.className = ok?'allow':'deny';
+    panel.append(status);
+    return panel;
+  }
+
+  function row(label, data) {
+    const tr = html('tr');
+    const th = html('th',label);
+    th.scope = 'row';
+    tr.append(th, ...data.map(n=>html('td',n)));
+    return tr;
+  }
+  function evidence(logs, result) {
+    const counts = logs.map(log=>JSON.parse(log.input).counts);
+    $('rows').replaceChildren(...cells.map((c,i)=>row(c.pair.join(' / '),counts.map(a=>a[i]))));
+    $('deployments').replaceChildren(...requests.map((r,i)=>row(r.join(' '),logs.map(l=>allowed(l.mask,i)?'Yes':'No'))));
+    const matches = counts[0].filter((n,i)=>n===counts[1][i]).length;
+    const flips = requests.filter((_,i)=>allowed(logs[0].mask,i)!==allowed(logs[1].mask,i)).length;
+    $('finding').textContent = matches+' of '+cells.length+' counts match. '+flips+' of '+requests.length+' decisions flip.';
+    $('totals').replaceChildren();
+    for (const [key,value] of [['Logs',result.logs],['Summaries',result.summaries],['Matching pair',result.collisions.length]]) {
+      const div = html('div');
+      div.append(html('dt',key),html('dd',value));
+      $('totals').append(div);
+    }
+    if (!$('strip').childElementCount) {
+      const chart = svg('svg',{viewBox:'0 0 512 80',preserveAspectRatio:'none'},$('strip'));
+      for (let m=0;m<256;m++) {
+        for(let i=0;i<8;i++) if (allowed(m,i)) svg('rect',{x:m*2,y:i*9+4,width:2,height:8,fill:'#88b9ca'},chart);
+        if (logs.some(log=>log.mask===m)) svg('rect',{x:m*2-1,y:1,width:4,height:78,stroke:'#ffab92',fill:'none'},chart);
+      }
+    }
+    $('wire').textContent = logs[0].input;
+    $('replies').textContent = mode === 'exact' ?
+      logs.map((l,i)=>'Log '+(i+1)+': '+JSON.stringify(l.record)).join('\n') :
+      (mode === 'missing' ? 'Lookup: no record returned' : 'Lookup: not requested');
+  }
+  function compare(extra) {
+    const {summaries, collisions} = ReleaseLab.enumerate(extra);
+    const expected = extra === 'bit' ? 256 : 255;
+    if (summaries !== expected || collisions.length !== 256 - expected) throw new Error('Comparison failed');
+    for (const btn of document.querySelectorAll('[data-extra]')) {
+      btn.setAttribute('aria-pressed',String(btn.dataset.extra === extra));
+    }
+    $('experiment').textContent = summaries + ' distinct summaries. ' + ({
+      none:'Two logs still look identical.',
+      total:'Both logs have four approvals. Another correct number changes nothing.',
+      bit:'No match remains. In this example, the single answer separates the only two logs that looked alike.'
+    })[extra];
+  }
+  function fail() {
+    for (const id of ['plate','choices','receiver','computed','fallback','repair','finding']) $(id).hidden = true;
+    $('fault').hidden = false;
+  }
+  function render(recheck = false) {
+    try {
+      const {logs,result} = replay(index,mode);
+      const req = requests[index];
+      $('request').textContent = 'Patch ' + req.join(' / ');
+      $('diagrams').replaceChildren(...logs.map((log,i)=>draw(log,i+1)));
+      for (const btn of document.querySelectorAll('button[data-mode]')) {
+        btn.setAttribute('aria-pressed',String(btn.dataset.mode === mode));
+      }
+      for (const btn of $('axes').querySelectorAll('button')) {
+        btn.setAttribute('aria-pressed',String(req[Number(btn.dataset.axis)] === btn.textContent));
+      }
+      const decision = logs.map((l,i)=>'Log '+(i+1)+': '+l.decision.release.toLowerCase()).join('   /   ');
+      $('verdict').textContent = req.join(' ') + '  /  ' + decision + '.';
+      $('reason').textContent = ({
+        summary: 'Both runs get the same twelve counts. None gives permission for this exact request.',
+        exact: 'One lookup per run settles the request. The two logs give opposite answers.',
+        missing: 'The lookup returned nothing. Keep the release on hold rather than guessing.'
+      })[mode] + ' The independent tests can run in both.';
+      evidence(logs,result);
+      $('receipt').textContent = recheck ? 'Checked '+result.logs+' logs. One matching pair. All eight decisions differ.' : '';
+      $('fault').hidden = $('fallback').hidden = true;
+      compare(document.querySelector('[data-extra][aria-pressed=true]').dataset.extra);
+      for (const id of ['plate','choices','receiver','computed','repair','finding']) $(id).hidden = false;
+    } catch { fail(); }
+  }
+  dims.forEach((name,axis)=>{
+    const group = html('div');
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',name);
+    group.append(html('span',name));
+    for (const label of new Set(requests.map(r=>r[axis]))) {
+      const btn = html('button',label);
+      btn.dataset.axis = axis;
+      btn.addEventListener('click',()=>{
+        const next = requests[index].slice();
+        next[axis] = label;
+        index = requests.findIndex(r=>r.every((v,i)=>v===next[i]));
+        render();
+      });
+      group.append(btn);
+    }
+    $('axes').append(group);
+  });
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.addEventListener('click',()=>{mode = btn.dataset.mode; render();});
+  }
+  $('rerun').addEventListener('click',()=>render(true));
+  for (const btn of document.querySelectorAll('[data-extra]')) {
+    btn.addEventListener('click',()=>{
+      try { compare(btn.dataset.extra); } catch { fail(); }
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

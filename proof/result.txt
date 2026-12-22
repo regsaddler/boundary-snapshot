@@ -1,0 +1,15 @@
+Logs: 256 Distinct summaries: 255
+Pairs sharing a summary: 1
+patch region {('A', 'EU'): 1, ('A', 'US'): 1, ('B', 'EU'): 1, ('B', 'US'): 1}
+patch window {('A', 'AM'): 1, ('A', 'PM'): 1, ('B', 'AM'): 1, ('B', 'PM'): 1}
+region window {('EU', 'AM'): 1, ('EU', 'PM'): 1, ('US', 'AM'): 1, ('US', 'PM'): 1}
+Release    Log 1   Log 2
+A US AM   deny   allow
+A US PM   allow   deny
+A EU AM   allow   deny
+A EU PM   deny   allow
+B US AM   allow   deny
+B US PM   deny   allow
+B EU AM   deny   allow
+B EU PM   allow   deny
+Decision disagreements: 8 of 8
