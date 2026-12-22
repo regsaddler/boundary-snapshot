@@ -1,26 +1,24 @@
 # Boundary Snapshot
 
-**Same summary. Opposite decisions.**
+![Twelve counts match, yet all eight decisions flip. One log denies the morning release of patch A in the US. The other approves it.](assets/cover.png)
 
-Two release managers send you the same twelve numbers. Every number is correct.
-One manager approved the morning release. The other denied it.
-Which fact would you ask for before shipping?
-
-![Two logs with identical counts but opposite decisions for patch A in the US in the morning. The receiver holds both releases.](assets/release.png)
+**Which number is wrong?** None of them. Each count tells you about two
+things at a time. To ship, you need the answer for one patch, in one region,
+at one time.
 
 ## Try the handoff
 
-Download or clone the repository. Open [Boundary-Snapshot-02.html](Boundary-Snapshot-02.html)
-locally in a browser with JavaScript enabled. No install, model, or server.
+Download or clone the repository, then open [Boundary-Snapshot-02.html](Boundary-Snapshot-02.html)
+locally in a browser with JavaScript enabled. No install, model or server.
 
-1. Leave **A / US / AM** selected. You see both logs. The simulated receiver
-   sees only the request and twelve counts. It holds both releases.
+1. Leave **A / US / AM** selected. You can see both logs. The simulated
+   receiver has only the request and twelve counts. It holds both releases.
 2. Choose **Check exact record**. Log 1 denies this request. Log 2 permits
    it. Switch to **PM** to reverse them.
 3. Choose **Record missing**. The release waits. The unrelated test job can
    still run in the example.
-4. Under **Can one bit fix it?**, add the total. Then add one specific
-   decision. Only the second change distinguishes every log here.
+
+![Two logs with identical counts but opposite decisions for patch A in the US in the morning. The receiver holds both releases.](assets/release.png)
 
 ## Why the numbers agree
 
@@ -28,6 +26,9 @@ Two patches, two regions and two time windows give eight possible releases.
 Each has a yes or a no. The summary counts yes votes by patch and region,
 patch and window, and region and window. It loses which **three** values
 went together.
+
+Under **Can one bit fix it?**, add the total. Then add the answer for
+one specific release. Watch the number of distinct summaries.
 
 | Input to the comparison | Distinct summaries out of 256 logs |
 | --- | ---: |
@@ -39,7 +40,7 @@ Exactly two logs share a summary. They disagree on all eight decisions.
 No rule given only that summary and the same request can distinguish them.
 Identifying a log is not permission to ship.
 
-## Try the opposite failure
+## What if the editor already said yes?
 
 Open [Draft-Queue-Lab.html](Draft-Queue-Lab.html). The draft is ready in all
 twelve cases. Choose **Go ahead**, **Text only**, and **Explicit yes**.
@@ -82,7 +83,7 @@ evaluation. No release, test job or draft is actually sent.
 
 ## License
 
-The [MIT License](LICENSE) covers both demos, the screenshot, code, tests and documentation.
+The [MIT License](LICENSE) covers both demos, the screenshot, cover art, code, tests and documentation.
 Use of the Difference Theory name or logo does not imply endorsement.
 
 [Report a concern](SECURITY.md) · [Difference Theory](https://differencetheory.com/)
