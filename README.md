@@ -76,10 +76,11 @@ expiration or other clue. The example assumes a correct lookup; it does not
 authenticate a record. The page contains both answers, so it is not a blind
 evaluation. No release, test job or draft is actually sent.
 
-## Two more ways a handoff can go wrong
+## Related checks
 
-- **Consensus Is Not Evidence of Independence**: are five reports independent checks or five copies of one bulletin?
-- **Decision Diff**: the photo terms disappear. Does the layout need another review?
+- [Consensus Is Not Evidence](https://github.com/regsaddler/consensus-is-not-evidence) · Independent reports? Follow five accounts of a bridge opening to find their shared source.
+- [Decision Diff](https://github.com/regsaddler/decision-diff) · The photo terms disappeared. Does the layout need another review?
+- [Chief of Staff Lite](https://github.com/regsaddler/chief-of-staff-lite) · Two yes votes hide a change in the approval rule. Does each role still have an independent veto? Try one yes instead.
 
 ## License
 
